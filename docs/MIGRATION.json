@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "slug": "tar-member-preflight",
+  "domain": "filesystem",
+  "guidance_group": "light",
+  "source_commit": "1286096c10a23bbb04aca83679ae3c31f3326030",
+  "source_repository": "mytestapp20261001-collab/mytest-engineering-toolbox",
+  "source_repository_id": 1411411288,
+  "source_path": "tools/tar-member-preflight",
+  "root_path": ".",
+  "publication_status": "prepared_only; coordinator verifies final repository identity and remote CI",
+  "expected_repository": "mytestapp20261001-collab/tar-member-preflight",
+  "repository_id": null,
+  "preserved_files": [
+    {
+      "path": "README.md",
+      "size_bytes": 3503,
+      "sha256": "c29fc0ff920c200c8ac70b5c4c1c2fafe685e80b72720d33446887977db843dc",
+      "git_blob_sha1": "a5346ccad5c0f37eaacbedacf019ec109666bf20",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/README.md"
+    },
+    {
+      "path": "SKILL.md",
+      "size_bytes": 1166,
+      "sha256": "ace4bc729d2ddefaa98db53953f61f8053206e4b50967b9366d4b50dff185a04",
+      "git_blob_sha1": "4e9d3ebf49a3f8a8a96b310776842ff08e2eb3f5",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/SKILL.md"
+    },
+    {
+      "path": "VALIDATION.md",
+      "size_bytes": 855,
+      "sha256": "d03fe6b15921216ac64c3abe4afd2340515bf1ff1a3ce9bf8c3f670af6b8b1ce",
+      "git_blob_sha1": "15f638df9e0a6620639f109e606e5fce10a04df2",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/VALIDATION.md"
+    },
+    {
+      "path": "_support.py",
+      "size_bytes": 6766,
+      "sha256": "ce5feab729b0dc2ab1019bb1808f06795e9c5cd98a220c61dcc464275938eca4",
+      "git_blob_sha1": "b52ce55f79b8b6eedf382eb6b12f60d1fb5f8291",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/_support.py"
+    },
+    {
+      "path": "examples/run_examples.py",
+      "size_bytes": 783,
+      "sha256": "055a11764be4ce820ce4475e55760cdb8447ce84fb55e7ffcca4234e3746b26a",
+      "git_blob_sha1": "5fe006a68aad2ee83f4703e9fb6f01381473e7d8",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/examples/run_examples.py"
+    },
+    {
+      "path": "test_tool.py",
+      "size_bytes": 5409,
+      "sha256": "23152dc12dddec96a64b861cf0f6a9e3843562eab7eba22437642dc77e407fc8",
+      "git_blob_sha1": "8faf88c1ff55f3222a2956ab2c8407e84d35f617",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/test_tool.py"
+    },
+    {
+      "path": "tool.py",
+      "size_bytes": 5313,
+      "sha256": "c56471998ad43a3df5f9439485e9d3aa26212062a6375a465853edc1107dccaa",
+      "git_blob_sha1": "483af180c344ea66183a01195a22800128edbfda",
+      "utf8": true,
+      "source_path": "tools/tar-member-preflight/tool.py"
+    },
+    {
+      "path": "LICENSE",
+      "size_bytes": 1076,
+      "sha256": "dce76471613629e93f3f98b7aaa6f72ff9adb88204a3f83d3045952017ab2f46",
+      "git_blob_sha1": "677c4463d59b560db9c1fde1052eff6eefa6441a",
+      "utf8": true,
+      "source_path": "LICENSE"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 62,
+      "sha256": "e4d5aecc4cd36f593c2e7f3dad08b24261b13466b898004a445614058d29d8de",
+      "git_blob_sha1": "fe9f8fb619601213cbfef4f6eadb5d413d8f7f01",
+      "utf8": true,
+      "source_path": ".gitignore"
+    }
+  ],
+  "readme_checks": [
+    {
+      "label": "README synthetic positive/negative runner",
+      "args": [
+        "examples/run_examples.py"
+      ],
+      "expected_exit": 0,
+      "output": "example-json",
+      "documented_command": "python3 examples/run_examples.py"
+    },
+    {
+      "label": "CLI help",
+      "args": [
+        "tool.py",
+        "--help"
+      ],
+      "expected_exit": 0,
+      "output": "help"
+    },
+    {
+      "label": "CLI missing input",
+      "args": [
+        "tool.py"
+      ],
+      "expected_exit": 2,
+      "output": "json"
+    },
+    {
+      "label": "CLI unknown argument",
+      "args": [
+        "tool.py",
+        "--unsupported-migration-test"
+      ],
+      "expected_exit": 2,
+      "output": "json"
+    }
+  ]
+}
