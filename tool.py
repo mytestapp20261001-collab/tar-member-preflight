@@ -21,8 +21,12 @@ class BoundedStream:
             raise InputError("expanded TAR stream byte limit exceeded")
         return data
 
+def has_windows_drive(name):
+    # A leading dot component can hide a drive prefix until path normalization.
+    return bool(ntpath.splitdrive(name)[0] or ntpath.splitdrive(posixpath.normpath(name))[0])
+
 def unsafe_path(name):
-    return (not name or "\\" in name or name.startswith("/") or bool(ntpath.splitdrive(name)[0])
+    return (not name or "\\" in name or name.startswith("/") or has_windows_drive(name)
             or ".." in name.split("/") or "\x00" in name)
 
 @guarded(TOOL)
@@ -71,7 +75,7 @@ def audit(path, *, max_members=10000, max_member_bytes=67108864, max_total_bytes
                     report.add("link_member", member=index, kind="symlink" if member.issym() else "hardlink")
                     target = member.linkname
                     target_path = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), target) if member.issym() else target)
-                    if (not target or "\\" in target or target.startswith("/") or ntpath.splitdrive(target)[0]
+                    if (not target or "\\" in target or target.startswith("/") or has_windows_drive(target)
                         or target_path == ".." or target_path.startswith("../")):
                         report.add("link_target_outside_archive", member=index)
                 elif not (member.isfile() or member.isdir()):

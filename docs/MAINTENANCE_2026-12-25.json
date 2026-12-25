@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repository_id": 1412860585,
+  "base_commit": "99fd1d8776158d7bffb75cf52ff0d87f95f7b58d",
+  "changes": [
+    {
+      "path": "tool.py",
+      "original_sha256": "c56471998ad43a3df5f9439485e9d3aa26212062a6375a465853edc1107dccaa",
+      "current_sha256": "3c895e5064b72a67e5e8afc4d8d8d88158219805a71ed4ccf3e1771769070e45",
+      "reason": "Detect Windows drive prefixes revealed by POSIX dot-component normalization in member names and link targets."
+    },
+    {
+      "path": "test_tool.py",
+      "original_sha256": "23152dc12dddec96a64b861cf0f6a9e3843562eab7eba22437642dc77e407fc8",
+      "current_sha256": "0f4dfaabfe2ac13f0a1c22128bf550556e94c171aab5706bd3318b0a367359b0",
+      "reason": "Add synthetic member/link regression and bounded maintenance receipt checks without extraction."
+    }
+  ]
+}
