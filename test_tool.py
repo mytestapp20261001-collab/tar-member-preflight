@@ -63,6 +63,54 @@ class Tests(unittest.TestCase):
         p=self.create_tar([('C:/escape',b'0','',b''),('a\\b',b'0','',b''),('safe',b'2','inside',b'')])
         r=tool.audit(p);self.assertIn('unsafe_member_path',self.codes(r));self.assertNotIn('link_target_outside_archive',self.codes(r))
 
+    def test_dot_prefixed_windows_drive_member_paths(self):
+        names = ['./C:/probe.txt', './D:relative.txt', '././E:/probe.txt']
+        p = self.create_tar([(name, b'0', '', b'') for name in names] +
+                            [('./ordinary', b'0', '', b''), ('dir/colon:name', b'0', '', b'')])
+        r = tool.audit(p)
+        self.assertEqual(r['status'], 'findings')
+        self.assertEqual([f['member'] for f in r['findings'] if f['code'] == 'unsafe_member_path'], [1, 2, 3])
+        self.assertTrue(r['summary']['complete'])
+        code, cli = self.call(p)
+        self.assertEqual(code, 1)
+        self.assertEqual(cli, r)
+        self.assertNotIn('probe.txt', json.dumps(r))
+
+    def test_dot_prefixed_windows_drive_link_targets(self):
+        p = self.create_tar([('dir/sym', b'2', './C:/probe.txt', b''),
+                             ('hard', b'1', './D:relative.txt', b''),
+                             ('nested', b'2', '././E:/probe.txt', b''),
+                             ('safe', b'2', './ordinary', b''),
+                             ('dir/hard', b'1', 'dir/colon:name', b'')])
+        r = tool.audit(p)
+        self.assertEqual([f['member'] for f in r['findings'] if f['code'] == 'link_target_outside_archive'], [1, 2, 3])
+        self.assertEqual(sum(f['code'] == 'link_member' for f in r['findings']), 5)
+        self.assertEqual(self.call(p)[0], 1)
+
+    def test_maintenance_receipt_is_exactly_scoped(self):
+        import copy
+        root = Path(__file__).parent
+        migration = json.loads((root / 'docs/MIGRATION.json').read_text(encoding='utf-8'))
+        receipt = json.loads((root / 'docs/MAINTENANCE_2026-12-25.json').read_text(encoding='utf-8'))
+        spec = importlib.util.spec_from_file_location('validator', root / 'scripts/validate_release.py')
+        validator = importlib.util.module_from_spec(spec); spec.loader.exec_module(validator)
+        original = {entry['path']: entry['sha256'] for entry in migration['preserved_files']}
+        expected = validator.maintenance_hashes(migration, receipt)
+        self.assertEqual({k for k in original if expected[k] != original[k]}, {'tool.py', 'test_tool.py'})
+        for change in (
+            lambda r: r.update(repository_id=True),
+            lambda r: r.update(base_commit='0'*40),
+            lambda r: r['changes'].pop(),
+            lambda r: r['changes'].append(copy.deepcopy(r['changes'][0])),
+            lambda r: r['changes'][0].update(path='LICENSE'),
+            lambda r: r['changes'][0].update(original_sha256='0'*64),
+            lambda r: r['changes'][0].update(current_sha256='bad'),
+            lambda r: r['changes'][0].update(reason=''),
+        ):
+            invalid = copy.deepcopy(receipt); change(invalid)
+            with self.assertRaises(ValueError):
+                validator.maintenance_hashes(migration, invalid)
+
     def test_support_rejects_symlink_before_dotdot(self):
         import _support
         (self.root/'actual').mkdir();(self.root/'alias').symlink_to('actual');(self.root/'safe').write_bytes(b'x')
